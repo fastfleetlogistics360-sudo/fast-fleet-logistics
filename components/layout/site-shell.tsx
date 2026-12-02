@@ -29,6 +29,7 @@ import { SmartWalletTopUp } from "@/components/wallet/smart-wallet-top-up";
 import { createClient } from "@/lib/supabase/client";
 import { clearServiceWorkerSession } from "@/lib/service-worker-session";
 import { MondayBreakfastMarquee } from "@/components/layout/monday-breakfast-marquee";
+import { CHRISTMAS_THEME_ENABLED } from "@/lib/christmas-theme";
 
 const SupportWidget = dynamic(() => import("@/components/support/support-widget").then((mod) => mod.SupportWidget), { ssr: false });
 const CookieConsent = dynamic(() => import("@/components/layout/cookie-consent").then((mod) => mod.CookieConsent), { ssr: false });
@@ -171,14 +172,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 border-b border-white/80 bg-white/[0.88] text-fleet-night shadow-[0_16px_42px_rgba(8,17,31,0.10)] backdrop-blur-2xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex min-w-0 items-center gap-3" aria-label="Fast Fleets 360 home">
-            <Image
-              src={brandLogo}
-              alt="Fast Fleets 360 Logistics"
-              width={46}
-              height={46}
-              className="h-10 w-10 rounded-[14px] border border-fleet-line bg-white object-contain p-1 shadow-[0_12px_28px_rgba(8,17,31,0.08)]"
-              priority
-            />
+            <span className="relative block"><Image src={brandLogo} alt="Fast Fleets 360 Logistics" width={46} height={46} className="h-10 w-10 rounded-[14px] border border-fleet-line bg-white object-contain p-1 shadow-[0_12px_28px_rgba(8,17,31,0.08)]" priority />{CHRISTMAS_THEME_ENABLED ? <span className="christmas-logo-cap" aria-hidden="true"><i /></span> : null}</span>
             <span className="grid leading-none">
               <strong className="text-base font-black text-fleet-night sm:text-lg">Fast Fleets 360</strong>
               <span className="text-[0.66rem] font-black uppercase tracking-[0.28em] text-fleet-ember">Logistics</span>

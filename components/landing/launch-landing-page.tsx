@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Bike, CircleUserRound, LayoutDashboard, LogIn, Play, Store, UserPlus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { readReturningProfile, saveReturningProfile } from "@/lib/auth/returning-profile";
+import { CHRISTMAS_THEME_ENABLED } from "@/lib/christmas-theme";
+import { SeasonalSnow } from "@/components/christmas/seasonal-snow";
 
 type ActionItemConfig = {
   title: string;
@@ -105,19 +107,12 @@ export function LaunchLandingPage() {
         aria-hidden="true"
       />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_34%,rgba(244,126,24,0.16),transparent_30%),linear-gradient(90deg,rgba(2,6,8,0.94),rgba(2,6,8,0.70)_45%,rgba(2,6,8,0.35)),linear-gradient(180deg,rgba(2,6,8,0.22),rgba(2,6,8,0.98)_74%,#020608)]" />
+      <SeasonalSnow />
 
       <section className="section-wrap relative z-10 flex min-h-screen flex-col px-4 pb-7 pt-5 sm:px-6 lg:pb-9 lg:pt-6">
         <header className="flex items-center justify-between gap-4">
           <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="Fast Fleets 360 landing home">
-            <Image
-              src={brandLogo}
-              alt="Fast Fleets 360 Logistics"
-              width={56}
-              height={56}
-              className="h-10 w-10 rounded-full border border-white/20 bg-white object-contain p-1 shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition group-hover:-translate-y-0.5"
-              priority
-              sizes="56px"
-            />
+            <span className="relative block"><Image src={brandLogo} alt="Fast Fleets 360 Logistics" width={56} height={56} className="h-10 w-10 rounded-full border border-white/20 bg-white object-contain p-1 shadow-[0_14px_30px_rgba(0,0,0,0.24)] transition group-hover:-translate-y-0.5" priority sizes="56px" />{CHRISTMAS_THEME_ENABLED ? <span className="christmas-logo-cap" aria-hidden="true"><i /></span> : null}</span>
             <span className="grid leading-none">
               <strong className="text-base font-black italic tracking-[0.02em] text-white sm:text-xl">Fast Fleets 360</strong>
               <span className="mt-1 text-[0.56rem] font-black uppercase tracking-[0.34em] text-fleet-gold sm:text-[0.6rem]">Logistics</span>
@@ -134,12 +129,12 @@ export function LaunchLandingPage() {
 
         <div className="grid flex-1 content-center py-10 sm:py-12 lg:py-14">
           <div className="max-w-3xl">
-            <p className="text-sm font-extrabold text-fleet-gold sm:text-base">Fast. Reliable. Always.</p>
+            {CHRISTMAS_THEME_ENABLED ? <p className="inline-flex items-center gap-2 border-l-2 border-[#c63f4e] pl-3 text-sm font-extrabold text-[#ffe1a0] sm:text-base">Delivering holiday joy, one stop at a time</p> : <p className="text-sm font-extrabold text-fleet-gold sm:text-base">Fast. Reliable. Always.</p>}
             <h1 className="mt-4 max-w-3xl text-4xl font-black leading-[0.98] tracking-normal text-white sm:text-6xl lg:text-7xl">
-              Delivering more, every day.
+              {CHRISTMAS_THEME_ENABLED ? <>Delivering More Joy This <span className="text-[#ffe1a0]">Christmas.</span></> : "Delivering more, every day."}
             </h1>
             <p className="mt-5 max-w-2xl text-sm font-semibold leading-7 text-white/[0.85] sm:text-lg">
-              Fast Fleets 360 connects people and businesses through safe, visible, and reliable delivery.
+              {CHRISTMAS_THEME_ENABLED ? "From gifts and groceries to everyday essentials, Fast Fleets 360 is here to make your Christmas deliveries easier." : "Fast Fleets 360 connects people and businesses through safe, visible, and reliable delivery."}
             </p>
 
             <div
