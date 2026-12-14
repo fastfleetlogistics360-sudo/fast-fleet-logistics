@@ -29,8 +29,6 @@ export async function POST(request: Request) {
   if (limited) return limited;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "Professional Services is temporarily unavailable." }, { status: 503 });
-  const { data: business } = await db.from("business_profiles").select("id, registration_status").eq("user_id", user.id).maybeSingle<{ id: string; registration_status?: string | null }>();
-  if (!business?.id || business.registration_status !== "active") return NextResponse.json({ error: "An approved registered business is required before listing a professional service." }, { status: 403 });
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
   const businessName = clean(body.businessName, 140);
   const category = clean(body.category, 90);
