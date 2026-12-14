@@ -9,5 +9,8 @@ export async function GET() {
   const db = createAdminClient(); if (!db) return NextResponse.json({ error: "Professional Services is temporarily unavailable." }, { status: 503 });
   const { data, error } = await db.from("professional_service_listings").select(selection).eq("owner_user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load your listing." }, { status: 500 });
-  return NextResponse.json({ listing: data || null });
+  if (!data) return NextResponse.json({ listing: null, metrics: { seen: 0, servicesViewed: 0, contacted: 0 } });
+  const { data: events } = await db.from("professional_service_events").select("event_type").eq("listing_id", data.id);
+  const metrics = (events || []).reduce((value, event: { event_type?: string | null }) => ({ ...value, seen: value.seen + (event.event_type === "listing_opened" ? 1 : 0), servicesViewed: value.servicesViewed + (event.event_type === "service_viewed" ? 1 : 0), contacted: value.contacted + (event.event_type === "whatsapp_contacted" ? 1 : 0) }), { seen: 0, servicesViewed: 0, contacted: 0 });
+  return NextResponse.json({ listing: data, metrics });
 }
