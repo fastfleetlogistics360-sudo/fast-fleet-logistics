@@ -99,6 +99,7 @@ export function QuickActionHub({ role, fullName, email, avatarUrl, shouldShowTou
     { id: "heavy-logistics", title: "Heavy Logistics", href: "/heavy-logistics", icon: CHRISTMAS_THEME_ENABLED ? TreePine : Warehouse, tone: "navy", description: "Request transport for bulky, high-volume, or commercial goods." },
     { id: "track", title: "Track a Delivery", href: "/track", icon: CHRISTMAS_THEME_ENABLED ? Snowflake : MapPinned, tone: "blue", description: "Check a delivery status or follow a shared tracking link." },
     { id: "services", title: "Explore Services", href: "/services", icon: CHRISTMAS_THEME_ENABLED ? TreePine : Compass, tone: "blue", description: "Understand every Fast Fleets service and choose the one that fits your task." },
+    { id: "professional-services", title: "Professional Services", href: "/professional-services", icon: CHRISTMAS_THEME_ENABLED ? TreePine : Store, tone: "green", description: "Find approved local professionals or list your service free." },
     { id: "updates", title: "Promotions & Updates", href: "/updates", icon: CHRISTMAS_THEME_ENABLED ? Gift : BellRing, tone: "pink", description: "See new features, service announcements, and current offers." },
     { id: "about", title: "About Fast Fleets 360", href: "/about", icon: CHRISTMAS_THEME_ENABLED ? Snowflake : BookOpenText, tone: "blue", description: "Learn about the company, rider network, and how the platform works." },
     { id: "support", title: "Contact Support", href: "/support", icon: CHRISTMAS_THEME_ENABLED ? Gift : Headphones, tone: "orange", description: "Get help with an account, delivery, payment, or service question." }
@@ -108,7 +109,7 @@ export function QuickActionHub({ role, fullName, email, avatarUrl, shouldShowTou
   const glance = overview?.glance || placeholderGlance(role);
 
   useEffect(() => {
-    const destinations = ["/fast-ai", roleHome[role], "/book", "/fast-errands", "/referrals", "/storage-facility", "/restaurants", "/shopping", "/heavy-logistics", "/track", "/services", "/updates", "/about", "/support"];
+    const destinations = ["/fast-ai", roleHome[role], "/book", "/fast-errands", "/referrals", "/storage-facility", "/restaurants", "/shopping", "/heavy-logistics", "/track", "/services", "/professional-services", "/updates", "/about", "/support"];
     if (role === "business") destinations.push("/marketplace/listing");
     destinations.forEach((destination) => router.prefetch(destination));
   }, [role, router]);

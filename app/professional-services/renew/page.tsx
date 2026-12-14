@@ -1,0 +1,4 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+export default function Page(){const search=useSearchParams();const [message,setMessage]=useState("Confirming your renewal…");useEffect(()=>{const reference=search.get("reference");if(!reference){setMessage("Payment reference is missing.");return;}fetch(`/api/professional-services/renew?reference=${encodeURIComponent(reference)}`).then(async r=>({ok:r.ok,status:r.status,p:await r.json()})).then(({ok,status,p})=>setMessage(ok?"Your listing renewal is confirmed.":status===202?"Your payment is still being confirmed. Please refresh shortly.":p.error||"We could not confirm your renewal.")).catch(()=>setMessage("We could not confirm your renewal."));},[search]);return <main className="section-wrap grid min-h-[60vh] place-items-center"><p className="rounded-xl bg-white p-6 text-center text-lg font-black text-fleet-night">{message}</p></main>}

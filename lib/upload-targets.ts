@@ -1,9 +1,9 @@
 import type { UploadProfileName } from "@/lib/upload-security";
 
-export type UploadKind = "profile-photo" | "rider-document" | "business-document" | "hero-image" | "marketplace-image";
+export type UploadKind = "profile-photo" | "rider-document" | "business-document" | "hero-image" | "marketplace-image" | "professional-service-image";
 
 export type UploadTarget = {
-  bucket: "profile-photos" | "rider-documents" | "business-documents" | "hero-images" | "marketplace-images";
+  bucket: "profile-photos" | "rider-documents" | "business-documents" | "hero-images" | "marketplace-images" | "professional-service-images";
   profile: UploadProfileName;
   public: boolean;
   context: string;
@@ -54,6 +54,9 @@ export function resolveUploadTarget(kind: UploadKind, documentType: string): Upl
   }
   if (kind === "marketplace-image") {
     return { bucket: "marketplace-images", profile: "marketplace-product-image", public: true, context: "marketplace", adminOnly: true };
+  }
+  if (kind === "professional-service-image") {
+    return { bucket: "professional-service-images", profile: "general-image", public: true, context: "professional-service", adminOnly: false };
   }
   if (kind === "rider-document" && isRiderDocumentType(documentType)) {
     return {

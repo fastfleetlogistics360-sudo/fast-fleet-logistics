@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
         ? rateLimitPolicies.uploadAdminMedia
         : kind === "profile-photo"
           ? rateLimitPolicies.uploadAvatar
-          : rateLimitPolicies.uploadKyc
+          : kind === "professional-service-image" ? rateLimitPolicies.uploadAvatar : rateLimitPolicies.uploadKyc
     );
     if (categoryLimit) {
       logUploadRejection({ route: "/api/uploads", userId, claimedMime, fileSize, code: "UPLOAD_RATE_LIMITED" });
@@ -189,5 +189,5 @@ function quotaScopeForUpload(kind: UploadKind): StorageQuotaScope {
   if (kind === "profile-photo") return "profile_media";
   if (kind === "rider-document") return "rider_kyc";
   if (kind === "business-document") return "business_kyc";
-  return "admin_media";
+  return kind === "professional-service-image" ? "profile_media" : "admin_media";
 }
