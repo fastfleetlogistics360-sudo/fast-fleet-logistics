@@ -19,11 +19,12 @@ export function MondayBreakfastMarquee() {
   const campaign = useMemo(() => now ? mondayBreakfastTickerSnapshot(now) : null, [now]);
   const active = campaign?.state === "active";
   const countdown = campaign ? formatMondayBreakfastCountdown(campaign.remainingMs, !active) : "--d --h --m --s";
+  const holidayService = <>🎁 HOLIDAY SERVICE • CHRISTMAS PLANS, DELIVERED WITH CARE • SEND GIFTS, ORDER ESSENTIALS, AND KEEP EVERY FESTIVE PLAN MOVING WITH FAST FLEETS • </>;
   const message = active
-    ? <> <span className="ff-marquee-live">LIVE</span> <span>🔴 LIVE NOW! 🍳 MONDAY FREE BREAKFAST IS HERE! • ENJOY UP TO ₦3,000 OFF ELIGIBLE RESTAURANT MEALS • ⏳ OFFER ENDS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • ORDER YOUR BREAKFAST NOW! ✨</span> </>
+    ? <>{holidayService}<span className="ff-marquee-live">LIVE</span> <span>🔴 LIVE NOW! 🍳 MONDAY FREE BREAKFAST IS HERE! • ENJOY UP TO ₦3,000 OFF ELIGIBLE RESTAURANT MEALS • ⏳ OFFER ENDS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • ORDER YOUR BREAKFAST NOW! ✨</span> </>
     : campaign?.state === "finished"
-      ? <>🍳 MISSED BREAKFAST? WE’RE BACK NEXT MONDAY! • EVERY MONDAY, 10AM–12PM WAT • ⏳ NEXT BREAKFAST STARTS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • ✨</>
-      : <>🍳 MONDAY FREE BREAKFAST IS COMING! ✨ EVERY MONDAY • 10AM–12PM WAT • ⏳ BREAKFAST STARTS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • YOUR MONDAY DESERVES A DELICIOUS START! • 🍽️</>;
+      ? <>{holidayService}🍳 MISSED BREAKFAST? WE’RE BACK NEXT MONDAY! • EVERY MONDAY, 10AM–12PM WAT • ⏳ NEXT BREAKFAST STARTS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • ✨</>
+      : <>{holidayService}🍳 MONDAY FREE BREAKFAST IS COMING! ✨ EVERY MONDAY • 10AM–12PM WAT • ⏳ BREAKFAST STARTS IN: <b className="ff-marquee-clock" suppressHydrationWarning>{countdown}</b> • YOUR MONDAY DESERVES A DELICIOUS START! • 🍽️</>;
 
   return (
     <aside className={`ff-breakfast-marquee ${active ? "is-live" : ""}`} aria-label="Monday Free Breakfast promotion. Opens Restaurants.">
