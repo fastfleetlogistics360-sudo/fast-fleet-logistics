@@ -11,7 +11,9 @@ export function professionalServiceSlug(name: string) {
   return base || "service";
 }
 
-export function professionalServiceWhatsApp(value: string) {
+export function professionalServiceWhatsApp(value: string, serviceName?: string | null) {
   const digits = value.replace(/\D/g, "");
-  return digits ? `https://wa.me/${digits.startsWith("0") ? `234${digits.slice(1)}` : digits}` : null;
+  if (!digits) return null;
+  const text = `Hi, I got your number from FastServices. I’m interested in ${serviceName || "your service"}.`;
+  return `https://wa.me/${digits.startsWith("0") ? `234${digits.slice(1)}` : digits}?text=${encodeURIComponent(text)}`;
 }
