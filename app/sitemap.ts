@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { buildShoppingCategoryGroups, defaultShoppingMalls, shoppingCategoryPath, shoppingVendorAdvertPath, shoppingVendorCategoryPath } from "@/lib/mall-menu";
 import { defaultRestaurantKitchens } from "@/lib/restaurant-menu";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type SitemapEntry = {
   path: string;
@@ -24,6 +25,7 @@ const publicRoutes: SitemapEntry[] = [
   { path: "/fastconfirm", changeFrequency: "weekly", priority: 0.86 },
   { path: "/campus-coordinators", changeFrequency: "monthly", priority: 0.72 },
   { path: "/services", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/professional-services", changeFrequency: "daily", priority: 0.88 },
   { path: "/locations/oyo-state", changeFrequency: "weekly", priority: 0.84 },
   { path: "/locations/lagos-state", changeFrequency: "weekly", priority: 0.88 },
   { path: "/locations/ogun-state", changeFrequency: "weekly", priority: 0.84 },
@@ -46,7 +48,9 @@ const publicRoutes: SitemapEntry[] = [
   { path: "/ndpr", changeFrequency: "yearly", priority: 0.35 }
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://fastfleet.com.ng";
   const now = new Date();
   const kitchenRoutes: SitemapEntry[] = defaultRestaurantKitchens.map((kitchen) => ({
@@ -74,10 +78,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       }
     ])
   );
+  const db = createAdminClient();
+  const nowIso = now.toISOString();
+  const { data: listings } = db
+    ? await db
+        .from("professional_service_listings")
+        .select("slug,updated_at")
+        .eq("status", "active")
+        .or(`paid_through_at.gt.${nowIso},and(paid_through_at.is.null,trial_ends_at.gt.${nowIso})`)
+    : { data: [] };
+  const professionalServiceRoutes: SitemapEntry[] = (listings || []).map((listing) => ({
+    path: `/professional-services/${listing.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.7
+  }));
 
-  return [...publicRoutes, ...shoppingCategoryRoutes, ...shoppingVendorRoutes, ...kitchenRoutes].map((route) => ({
+  return [...publicRoutes, ...shoppingCategoryRoutes, ...shoppingVendorRoutes, ...kitchenRoutes, ...professionalServiceRoutes].map((route) => ({
     url: `${baseUrl}${route.path}`,
-    lastModified: now,
+    lastModified: route.path.startsWith("/professional-services/")
+      ? listings?.find((listing) => `/professional-services/${listing.slug}` === route.path)?.updated_at || now
+      : now,
     changeFrequency: route.changeFrequency,
     priority: route.priority
   }));
