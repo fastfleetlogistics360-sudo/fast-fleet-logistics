@@ -7,6 +7,7 @@ import { enforceRateLimit, rateLimitPolicies } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { accountTrackingHref } from "@/lib/tracking-links";
+import { isMarketplaceHolidaySuspended, marketplaceHolidayResponse } from "@/lib/marketplace-holiday-suspension";
 
 type ResumePickupPayload = { orderId?: string; nativeCheckout?: boolean };
 
@@ -14,6 +15,7 @@ type ResumePickupPayload = { orderId?: string; nativeCheckout?: boolean };
  * creates another payment intent or exposes an order belonging to another user. */
 export async function POST(request: Request) {
   try {
+    if (isMarketplaceHolidaySuspended()) return NextResponse.json(marketplaceHolidayResponse(), { status: 503 });
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Please sign in before completing payment." }, { status: 401 });

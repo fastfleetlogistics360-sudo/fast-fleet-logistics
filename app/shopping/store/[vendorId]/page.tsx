@@ -10,6 +10,7 @@ type ShoppingStorePageProps = {
 };
 
 export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params, searchParams }: ShoppingStorePageProps): Promise<Metadata> {
   const { vendorId } = await params;

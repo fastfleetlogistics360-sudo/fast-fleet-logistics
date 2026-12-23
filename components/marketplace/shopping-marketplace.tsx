@@ -16,6 +16,8 @@ import { PLATFORM_CHECKOUT_FEE_NGN } from "@/lib/fare";
 import { formatMoney } from "@/lib/format";
 import { vendorIsOpen, vendorStatusLabel } from "@/lib/vendor-presentation";
 import { openSecureCheckout } from "@/lib/payments/open-secure-checkout";
+import { MarketplaceHolidayBreakNotice } from "@/components/marketplace/holiday-break-notice";
+import { useMarketplaceHolidaySuspended } from "@/components/marketplace/use-marketplace-holiday-suspension";
 import {
   buildShoppingCategoryGroups,
   defaultShoppingMalls,
@@ -54,6 +56,7 @@ type CartItem = {
 };
 
 export function ShoppingCategorySelection({ initialMalls = defaultShoppingMalls, customerState }: { initialMalls?: ShoppingMall[]; customerState?: string | null } = {}) {
+  const holidaySuspended = useMarketplaceHolidaySuspended();
   const malls = useLiveShoppingMalls(initialMalls);
   const categoryGroups = useMemo(() => buildShoppingCategoryGroups(malls), [malls]);
   const vendorCount = categoryGroups.reduce((count, group) => count + group.vendors.length, 0);
@@ -63,6 +66,7 @@ export function ShoppingCategorySelection({ initialMalls = defaultShoppingMalls,
     <>
       <BackButton className="section-wrap pb-4 pt-4" />
       <section className="section-wrap pb-28 pt-2 sm:pb-14">
+        {holidaySuspended ? <MarketplaceHolidayBreakNotice /> : null}
         <div className="overflow-hidden rounded-fleet border border-fleet-line bg-white shadow-lift">
           <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="p-4 sm:p-5 lg:p-6">
@@ -262,6 +266,7 @@ function ShoppingStorefront({
   const [activeProductType, setActiveProductType] = useState("All Items");
   const [checkoutIsVisible, setCheckoutIsVisible] = useState(false);
   const checkoutRef = useRef<HTMLDivElement | null>(null);
+  const holidaySuspended = useMarketplaceHolidaySuspended();
 
   useEffect(() => {
     const checkoutElement = checkoutRef.current;
@@ -350,6 +355,7 @@ function ShoppingStorefront({
   }, [activeProductType, selectedVendor, selectedVendorProductTypes]);
 
   function changeQuantity(mall: ShoppingMall, vendor: MallStore, location: MallStoreLocation, product: MallProduct, delta: number) {
+    if (holidaySuspended) { setMessage("Holiday Break – Orders Resume January 11, 2027."); return; }
     if (!vendorIsOpen(vendor.operatingStatus)) {
       setMessage(`${vendor.name} is currently closed and cannot accept orders.`);
       return;
@@ -397,6 +403,7 @@ function ShoppingStorefront({
 
   async function checkout(freshDeliveryConfirmed = false) {
     setMessage(null);
+    if (holidaySuspended) { setMessage("Holiday Break – Orders Resume January 11, 2027."); return; }
     const closedVendor = vendors.find((vendor) => !vendorIsOpen(vendor.store.operatingStatus));
     if (closedVendor && cartItems.some((item) => item.vendorId === closedVendor.store.id)) {
       setMessage(`${closedVendor.store.name} is currently closed and cannot accept orders.`);
@@ -500,6 +507,7 @@ function ShoppingStorefront({
     <>
       <BackButton className="section-wrap pb-4 pt-4" />
       <section className="section-wrap pb-28 pt-2 sm:pb-12">
+        {holidaySuspended ? <MarketplaceHolidayBreakNotice /> : null}
         {!selectedVendor ? <div className="mb-5 overflow-hidden rounded-[22px] border border-fleet-line bg-white shadow-lift">
           <div className="grid gap-0 md:grid-cols-[240px_minmax(0,1fr)]">
             <div className="relative h-48 overflow-hidden bg-fleet-paper sm:h-56 md:h-full md:min-h-[205px]">
@@ -584,6 +592,7 @@ function ShoppingStorefront({
                     key={`${vendor.mall.id}:${vendor.store.id}`}
                     vendor={vendor}
                     cart={cart}
+                    holidaySuspended={holidaySuspended}
                     showVendorLink={!selectedVendor}
                     productType={selectedVendor ? activeProductType : undefined}
                     onQuantity={changeQuantity}
@@ -651,7 +660,7 @@ function ShoppingStorefront({
                   </div>
                 </div>
               ) : null}
-              <Button type="button" onClick={() => checkout()} disabled={loading || cartItems.length === 0 || (fulfilmentMethod === "DELIVERY" && (vehicleLoading || !selectedVehicle?.allowed || Boolean(selectedVehicle?.interstateDispatch && !interstateConfirmed)))}>
+              <Button type="button" onClick={() => checkout()} disabled={holidaySuspended || loading || cartItems.length === 0 || (fulfilmentMethod === "DELIVERY" && (vehicleLoading || !selectedVehicle?.allowed || Boolean(selectedVehicle?.interstateDispatch && !interstateConfirmed)))}>
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                 Checkout Shopping Order
               </Button>
@@ -681,7 +690,8 @@ function ShoppingVendorMenuSection({
   showVendorLink,
   productType,
   onQuantity,
-  onAskPrice
+  onAskPrice,
+  holidaySuspended
 }: {
   vendor: ShoppingCategoryVendor;
   cart: Record<string, CartItem>;
@@ -689,11 +699,12 @@ function ShoppingVendorMenuSection({
   productType?: string;
   onQuantity: (mall: ShoppingMall, vendor: MallStore, location: MallStoreLocation, product: MallProduct, delta: number) => void;
   onAskPrice: (product: MallProduct, vendor: MallStore, mall: ShoppingMall, location: MallStoreLocation) => void;
+  holidaySuspended: boolean;
 }) {
   const { mall, store } = vendor;
   const vendorImage = getShoppingStoreImage(store, mall);
   const categoryLabel = shoppingCategoryLabel(store.category);
-  const orderingOpen = vendorIsOpen(store.operatingStatus);
+  const orderingOpen = !holidaySuspended && vendorIsOpen(store.operatingStatus);
   const displayedProducts = store.products.filter((product) => !productType || productType === "All Items" || product.type === productType);
 
   return (
@@ -709,9 +720,9 @@ function ShoppingVendorMenuSection({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <h3 className="break-words text-xl font-black leading-tight text-fleet-night">{store.name}</h3>
-              <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{orderingOpen ? `${store.products.length} products available` : "Currently closed for orders"}</p>
+              <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027" : orderingOpen ? `${store.products.length} products available` : "Currently closed for orders"}</p>
             </div>
-            <StatusBadge tone={orderingOpen ? "green" : "red"}>{vendorStatusLabel(store.operatingStatus)}</StatusBadge>
+            <StatusBadge tone={orderingOpen ? "green" : "amber"}>{holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027" : vendorStatusLabel(store.operatingStatus)}</StatusBadge>
             {showVendorLink ? (
               <Link href={shoppingVendorCategoryPath(store, vendor.location)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-fleet border border-fleet-line bg-white px-3 text-xs font-black text-fleet-night transition hover:border-fleet-ember">
                 Open vendor page

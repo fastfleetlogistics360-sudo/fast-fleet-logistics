@@ -19,6 +19,8 @@ import { shortVendorDescription, vendorIsOpen, vendorStatusLabel } from "@/lib/v
 import { extractNigerianState } from "@/lib/location/state-matching";
 import { openSecureCheckout } from "@/lib/payments/open-secure-checkout";
 import { mondayBreakfastPayable } from "@/lib/promos/monday-free-breakfast";
+import { MarketplaceHolidayBreakNotice } from "@/components/marketplace/holiday-break-notice";
+import { useMarketplaceHolidaySuspended } from "@/components/marketplace/use-marketplace-holiday-suspension";
 
 type StoreItem = {
   id?: string;
@@ -43,6 +45,7 @@ export type Store = {
 };
 
 export function RestaurantVendorSelection({ stores, customerState }: { stores: Store[]; customerState?: string | null }) {
+  const holidaySuspended = useMarketplaceHolidaySuspended();
   const [liveStores, setLiveStores] = useState<Store[]>(stores);
   const orderedStores = useMemo(() => sortRestaurantsForCustomerState(liveStores, customerState), [customerState, liveStores]);
   const openVendorCount = liveStores.filter((store) => vendorIsOpen(store.operatingStatus)).length;
@@ -56,6 +59,7 @@ export function RestaurantVendorSelection({ stores, customerState }: { stores: S
     <>
       <BackButton className="section-wrap pb-4 pt-4" />
       <section className="section-wrap pb-28 pt-2 sm:pb-14">
+        {holidaySuspended ? <MarketplaceHolidayBreakNotice /> : null}
         <div className="overflow-hidden rounded-fleet border border-fleet-line bg-white shadow-lift">
           <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="p-4 sm:p-5 lg:p-6">
@@ -94,7 +98,7 @@ export function RestaurantVendorSelection({ stores, customerState }: { stores: S
                   )}
                   <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
                     <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.6rem] font-black uppercase tracking-[0.1em] text-fleet-ember">{store.area}</span>
-                    <StatusBadge tone={vendorIsOpen(store.operatingStatus) ? "green" : "red"} className="bg-white/95">{vendorStatusLabel(store.operatingStatus)}</StatusBadge>
+                    <StatusBadge tone={holidaySuspended ? "amber" : vendorIsOpen(store.operatingStatus) ? "green" : "red"} className="bg-white/95">{holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027" : vendorStatusLabel(store.operatingStatus)}</StatusBadge>
                   </div>
                 </div>
                 <div className="p-3">
@@ -150,7 +154,8 @@ export function OrderMarketplace({ title, eyebrow, stores, kind }: { title: stri
   const [activeMenuType, setActiveMenuType] = useState("All Items");
   const [checkoutIsVisible, setCheckoutIsVisible] = useState(false);
   const checkoutRef = useRef<HTMLDivElement | null>(null);
-  const orderingOpen = liveStores.every((store) => vendorIsOpen(store.operatingStatus));
+  const holidaySuspended = useMarketplaceHolidaySuspended();
+  const orderingOpen = !holidaySuspended && liveStores.every((store) => vendorIsOpen(store.operatingStatus));
 
   useEffect(() => {
     setLiveStores(stores);
@@ -265,7 +270,7 @@ export function OrderMarketplace({ title, eyebrow, stores, kind }: { title: stri
   async function checkout(freshDeliveryConfirmed = false) {
     setMessage(null);
     if (!orderingOpen) {
-      setMessage("This restaurant is currently closed and cannot accept orders.");
+      setMessage(holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027." : "This restaurant is currently closed and cannot accept orders.");
       return;
     }
     if (selectedItems.length === 0) {
@@ -367,6 +372,7 @@ export function OrderMarketplace({ title, eyebrow, stores, kind }: { title: stri
     <>
     <BackButton className="section-wrap pb-4 pt-4" />
     <section className="section-wrap pb-28 pt-2 sm:pb-12">
+      {holidaySuspended ? <MarketplaceHolidayBreakNotice /> : null}
       <div className="mb-5 overflow-hidden rounded-[22px] border border-fleet-line bg-white shadow-lift">
         <div className="grid gap-0 md:grid-cols-[240px_minmax(0,1fr)]">
           <div className="relative h-48 overflow-hidden bg-fleet-paper sm:h-56 md:h-full md:min-h-[205px]">
@@ -383,7 +389,7 @@ export function OrderMarketplace({ title, eyebrow, stores, kind }: { title: stri
             <h1 className="break-words text-2xl font-black leading-tight text-fleet-night sm:text-4xl">{title}</h1>
             <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">{liveStores[0]?.area || liveStores[0]?.address || "Verified Fast Fleets 360 vendor"} · {menuItems.length} items</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <StatusBadge tone={orderingOpen ? "green" : "red"}>{orderingOpen ? "Open for orders" : "Closed"}</StatusBadge>
+              <StatusBadge tone={orderingOpen ? "green" : "amber"}>{holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027" : orderingOpen ? "Open for orders" : "Closed"}</StatusBadge>
               <StatusBadge tone="neutral">{selectedItems.length} selected</StatusBadge>
             </div>
           </div>
@@ -414,7 +420,7 @@ export function OrderMarketplace({ title, eyebrow, stores, kind }: { title: stri
                 </button>
               ))}
             </div>
-            {!orderingOpen ? <div className="mt-4 rounded-fleet border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">This restaurant is closed right now. You can browse the menu, but ordering is unavailable.</div> : null}
+            {!orderingOpen ? <div className="mt-4 rounded-fleet border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">{holidaySuspended ? "Holiday Break – Orders Resume January 11, 2027. You can browse the menu, but ordering is unavailable." : "This restaurant is closed right now. You can browse the menu, but ordering is unavailable."}</div> : null}
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">

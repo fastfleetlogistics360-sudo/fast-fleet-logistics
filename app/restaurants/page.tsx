@@ -4,6 +4,7 @@ import { loadPublicRestaurantKitchens } from "@/lib/public-content";
 import { loadMarketplaceCustomerState } from "@/lib/marketplace-customer-state";
 
 export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Restaurant Delivery in Lagos, Ogun & Oyo",

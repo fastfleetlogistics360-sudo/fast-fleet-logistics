@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { OrderMarketplace } from "@/components/marketplace/order-marketplace";
 import { loadPublicRestaurantKitchens } from "@/lib/public-content";
 
+export const dynamic = "force-dynamic";
+
 type KitchenPageProps = {
   params: Promise<{ kitchenId: string }>;
 };

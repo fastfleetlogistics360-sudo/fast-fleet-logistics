@@ -3,6 +3,8 @@ import { ShoppingCategorySelection } from "@/components/marketplace/shopping-mar
 import { loadPublicShoppingMalls } from "@/lib/public-content";
 import { loadMarketplaceCustomerState } from "@/lib/marketplace-customer-state";
 
+export const dynamic = "force-dynamic";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {

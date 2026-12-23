@@ -26,9 +26,13 @@ import { issueMarketplacePickupCode } from "@/lib/marketplace-pickup-confirmatio
 import { mondayBreakfastPayable, reserveMondayFreeBreakfast } from "@/lib/promos/monday-free-breakfast";
 import { insertNotificationWithPush } from "@/lib/notifications/push";
 import { notifyEligibleRiders } from "@/lib/rider-delivery-opportunities";
+import { isMarketplaceHolidaySuspended, marketplaceHolidayResponse } from "@/lib/marketplace-holiday-suspension";
 
 export async function POST(request: Request) {
   try {
+    // Keep this ahead of authentication and order creation so every checkout
+    // path is closed, including hand-crafted API requests.
+    if (isMarketplaceHolidaySuspended()) return NextResponse.json(marketplaceHolidayResponse(), { status: 503 });
     const supabase = await createClient();
     const {
       data: { user }
